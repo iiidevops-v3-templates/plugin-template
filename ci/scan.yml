@@ -1,0 +1,32 @@
+# Every project loads this file while the plugin is enabled, so the platform only takes jobs that
+#   - have a name that begins with the plugin's name
+#   - run only where the switch of the plugin is on, which is what `rules` says
+# A project gets this file and nothing else of the plugin: a script or a tool has to be in here, or in the image.
+
+todo_scan::scan:
+  stage: scan
+  image: alpine
+  script:
+    # LC_ALL=C: also read files that are not UTF-8
+    - export LC_ALL=C
+    - find . -path ./.git -prune -o -type f -exec grep -HnwE "TODO|FIXME" {} + > /tmp/found || true
+    # Turns each line, "./file:line:text", into an item of the JSON
+    - |
+      awk '
+        function text(s) { gsub(/[\001-\037]/, " ", s); gsub(/\\/, "&&", s); gsub(/"/, "\\\\&", s); return s }
+        BEGIN { printf "{\"findings\": [" }
+        match($0, /:[0-9]+:/) {
+          file = substr($0, 3, RSTART - 3)
+          line = substr($0, RSTART + 1, RLENGTH - 2)
+          rest = substr($0, RSTART + RLENGTH, 200)
+          word = rest ~ /FIXME/ ? "FIXME" : "TODO"
+          printf "%s\n  {\"severity\": \"%s\", \"word\": \"%s\", \"file\": \"%s\", \"line\": %s, \"text\": \"%s\"}",
+            count++ ? "," : "", word == "FIXME" ? "medium" : "low", word, text(file), line, text(rest)
+        }
+        END { print "\n]}" }
+      ' /tmp/found | tr -d '\000' | iconv -c -f UTF-8 -t UTF-8 > todo-report.json
+    - echo "Found $(wc -l < /tmp/found)"
+  artifacts:
+    paths: [todo-report.json]
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ $III_TODO_SCAN

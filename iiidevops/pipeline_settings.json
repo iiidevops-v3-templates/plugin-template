@@ -1,0 +1,5 @@
+{
+    "name": "Plugin Template",
+    "description": "A small plugin for III DevOps to start from: a CI job that lists TODO and FIXME comments, and its report. The pipeline checks it and makes the zip file to upload.",
+    "arguments": []
+}

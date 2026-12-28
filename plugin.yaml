@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=docs/plugin.schema.json
+# The line above gives you completion and error marks in an editor that knows it, such as VS Code with the YAML extension.
+
+api_version: v1
+name: todo_scan # lowercase letters, digits and underscores; a site can have one plugin of each name
+version: 1.0.0 # raise it for every zip file that you upload
+title: { en: TODO scan, zh-TW: TODO 掃描 }
+description: Lists the TODO and FIXME comments in the code
+author: ""
+
+ci:
+  - id: todo_scan # the same as `name`; its switch is the CI variable III_TODO_SCAN
+    file: ci/scan.yml
+    title: TODO scan
+
+reports:
+  - id: todos
+    title: TODO scan
+    type: other # or sast, dependency_scanning, sbom
+    job: todo_scan::scan # the job in ci/scan.yml that makes the file
+    artifact: todo-report.json # that file, a JSON
+    view:
+      rows: findings # where the list is in the JSON; each item is a row of the table
+      severity: severity # critical, high, medium, low, negligible or info
+      columns:
+        - { title: Severity, path: severity, type: severity }
+        - { title: Word, path: word }
+        - { title: Location, path: file, line: line, type: source } # links to the line in GitLab
+        - { title: Text, path: text }
