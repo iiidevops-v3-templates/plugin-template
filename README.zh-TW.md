@@ -21,7 +21,7 @@
 | `ci/scan.yml` | 掃描的 CI job |
 | `docs/tutorial.zh-TW.md` | 教學，以及「我想做什麼」對照表 |
 | `docs/specification.md` | 完整規格（英文）：外掛能包含什麼，以及程式能從平台拿到什麼 |
-| `docs/plugin.schema.json` | 讓編輯器認得 `plugin.yaml` 的欄位。內容取自平台 0.5.2 |
+| `docs/plugin.schema.json` | 讓編輯器認得 `plugin.yaml` 的欄位。內容取自平台 0.6.0-beta.1 |
 | `.jobs/package.gitlab-ci.yml` | 檢查 `plugin.yaml`，並打包成 zip |
 | `.gitlab-ci.yml`、`iiidevops/` | 由平台使用，請保留 |
 
