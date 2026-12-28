@@ -31,7 +31,7 @@
 1. 在平台開啟「**專案列表**」，選擇「**新增專案**」。
 2. 填寫 ID、名稱與日期。
 3. 在「**開發範本**」選「**公開範本**」（0.5.x 顯示 **Public**），再選 **Plugin Template**。找不到時，請系統管理員到
-   「**系統設定 > 平台設定 > 專案範本**」同步。
+   「**系統設定 > 平台設定 > 專案範本**」同步。「**版本**」留空，不用選。
 4. 選擇「**確認**」，等候建立完成。
 
 ### 下載外掛包
@@ -40,19 +40,24 @@
    等它變成成功，通常要一到三分鐘。
 
    清單是空的時候，請先做一次[修改檔案](#在瀏覽器修改檔案)，例如在 `plugin.yaml` 的 `author` 填上您的名字。
-2. 選擇「**Pipeline ID**」欄的號碼，會在新分頁開啟 GitLab 的同一筆 pipeline。
-3. 選擇 `plugin::package` 這個 job。
+2. 選擇分支旁的提交編號，例如 `1a2b3c4d`，會在新分頁開啟 GitLab 的那一筆 commit。如果看到 GitLab 的登入頁，請選
+   「**Keycloak**」，就會用平台的帳號登入。
+3. 在 commit 的頁面選擇「**Pipeline #…**」，再選擇 `plugin::package` 這個 job。
 4. 在右側的 **Job artifacts** 選擇 **Download**。
 
 您會得到一個以專案命名的 zip 檔，這就是外掛包，**不要解壓縮**。
 
-pipeline 失敗，或沒有執行 `plugin::package` 時，請開啟 `plugin::check` 這個 job，看紀錄的最後幾行：
+pipeline 失敗，或沒有執行 `plugin::package` 時，請開啟 `plugin::check` 這個 job，看紀錄的最後幾行。在平台的
+Pipelines 頁選擇那一筆的「**執行詳情**」，也看得到同一份紀錄。
 
 - `plugin.yaml::$: Additional properties are not allowed ('versoin' was unexpected)`：欄位名稱打錯了，括號裡就是打錯的字。
   同時少了必填的欄位時，會再列出 `'version' is a required property`。
+  `plugin.yaml::` 後面是錯誤的位置：`$` 是整個檔案，`$.reports[0]` 是第一份報告，`$.reports[1]` 是第二份。
 - 下載不到映像，或 `pip install` 失敗：站台可能不能連外網，請看[不能連外網的站台](#不能連外網的站台)。
 
 修正 `plugin.yaml` 後再 commit 一次，pipeline 會重新執行。
+
+`plugin::check` 只檢查 `plugin.yaml` 的格式。裡面的名稱和 `ci/scan.yml` 是否一致，要到上傳時才會檢查。
 
 > macOS 的 Safari 下載後會自動解壓縮。請改用其他瀏覽器，或在 Safari 的「設定 > 一般」取消勾選
 > 「下載後打開『安全的』檔案」，再下載一次。
@@ -61,8 +66,9 @@ pipeline 失敗，或沒有執行 `plugin::package` 時，請開啟 `plugin::che
 
 這一段由系統管理員操作。
 
-1. 開啟「**系統設定 > 外掛管理**」，選擇「**上傳外掛包**」，選取 zip 檔。
-2. 畫面會列出外掛的內容，包含 CI 檔全文。看過後選擇「**核准並安裝**」。平台可能會請您重新登入一次。
+1. 開啟「**系統設定 > 外掛管理**」，選擇「**上傳外掛包**」，選取 zip 檔，再選擇「**上傳**」。
+2. 畫面會列出外掛的內容，包含 CI 檔全文。看過後選擇「**核准並安裝**」。出現「**確認操作**」視窗時，
+   有要求密碼就輸入，再選擇「**驗證並執行**」。
 3. 外掛裝好後是停用的。在清單中開啟它的開關。
 
 ### 執行掃描，看報告
@@ -92,9 +98,12 @@ pipeline 失敗，或沒有執行 `plugin::package` 時，請開啟 `plugin::che
 
 ### 在瀏覽器修改檔案
 
-1. 在平台的 Pipelines 頁選擇任一個 Pipeline ID 開啟 GitLab，再選擇頁面上方的專案名稱，回到專案首頁。
+1. 在「**專案列表**」選擇您的專案那一列的 GitLab 圖示，再選擇開啟的按鈕，就會開啟 GitLab 的專案首頁。
 2. 選擇要改的檔案，再選擇 **Edit > Edit single file**。
 3. 改完選擇 **Commit changes**。每次 commit 都會執行一次 pipeline。
+
+要新增檔案時，在專案首頁的檔案清單上方選擇 **＋ > New file**，檔名可以包含目錄，例如 `.jobs/try.gitlab-ci.yml`。要刪除
+檔案時，開啟該檔案，再選擇右上角的 **⋮ > Delete**。
 
 要一次改好幾個檔案，請選擇 **Edit > Web IDE**，改完再一起 commit。您也可以把專案 clone 到電腦上修改；使用
 VS Code 並安裝 Red Hat 的 YAML 擴充功能，編輯 `plugin.yaml` 時會提示欄位並標出錯誤。
@@ -113,6 +122,9 @@ bandit_scan::scan:
   artifacts:
     paths: [bandit-report.json]
   rules:
+    # tag 的 pipeline 沒有分支，不要掃描
+    - if: $CI_COMMIT_BRANCH == null
+      when: never
     - if: $CI_COMMIT_BRANCH =~ $III_BANDIT_SCAN
 ```
 
@@ -158,7 +170,7 @@ subprocess.call("ls " + input(), shell=True)
 
 ### 名稱要改的地方
 
-換成其他名稱時，這五個地方要一起改。漏掉其中一個，上傳時會被拒絕。
+換成其他名稱時，這五個地方要一起改。漏掉其中一個，即使 `plugin::check` 成功，上傳時也會被拒絕。
 
 | 檔案 | 位置 | 這個例子 |
 |---|---|---|
@@ -242,7 +254,12 @@ try:
 `${名稱:-預設值}` 的意思是：變數有值就用它，沒有就用預設值。預設會略過 `./tests`。
 
 某個專案要改的時候，由該專案的擁有者在 GitLab 開啟 **Settings > CI/CD > Variables**，新增變數 `BANDIT_SCAN_EXCLUDE`，例如
-`./tests,./docs`。其他專案不受影響。
+`./tests,./docs`。其他專案不受影響。GitLab 的兩個預設選項要改：
+
+- **Visibility** 選 **Visible**。**Masked** 是給密碼這類資料用的，而且不接受少於 8 個字的值。
+- **Protect variable** 取消勾選。勾選時，只有受保護的分支（例如預設分支）拿得到這個變數；其他分支會用預設值掃描，而且沒有任何提示。
+
+決定變數名稱與說明時：
 
 - 變數名稱請用外掛的名稱開頭，避免和其他工具重複。開頭不能是 `III_`、`CI_`、`GITLAB_` 或 `DEVOPS_`。
 - **不要把預設值寫在 job 的 `variables`**。那裡的值會蓋過專案 `.gitlab-ci.yml` 裡的設定，而且不會有任何提示。

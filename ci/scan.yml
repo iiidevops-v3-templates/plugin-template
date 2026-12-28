@@ -29,4 +29,7 @@ todo_scan::scan:
   artifacts:
     paths: [todo-report.json]
   rules:
+    # A pipeline for a tag has no branch: do not scan there
+    - if: $CI_COMMIT_BRANCH == null
+      when: never
     - if: $CI_COMMIT_BRANCH =~ $III_TODO_SCAN

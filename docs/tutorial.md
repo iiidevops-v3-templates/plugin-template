@@ -34,7 +34,8 @@ Three words to know:
 1. On the platform, open **Project List** and select **Add Project**.
 2. Fill in the ID, the name and the dates.
 3. Under **Development Template**, choose **Public**, then **Plugin Template**. If it is not there, ask a system
-   administrator to sync the templates at **System Settings > Platform Settings > Project Templates**.
+   administrator to sync the templates at **System Settings > Platform Settings > Project Templates**. Leave **Version**
+   empty.
 4. Select **Confirm** and wait until the project is there.
 
 ### Download the package
@@ -44,20 +45,27 @@ Three words to know:
 
    If the list is empty, [change a file](#change-files-in-the-browser) first: for example, put your name in `author` in
    `plugin.yaml`.
-2. Select the number under **Pipeline ID**. It opens the same pipeline in GitLab, in a new tab.
-3. Select the job `plugin::package`.
+2. Select the commit number next to the branch, such as `1a2b3c4d`. It opens the commit in GitLab, in a new tab. If GitLab
+   asks you to sign in, select **Keycloak**: it uses your account on the platform.
+3. On the page of the commit, select **Pipeline #…**, then the job `plugin::package`.
 4. On the right, under **Job artifacts**, select **Download**.
 
 You get a zip file with the name of your project. This is the plugin package: **do not unpack it**.
 
-If the pipeline failed, or `plugin::package` did not run, open the job `plugin::check` and read the last lines of its log:
+If the pipeline failed, or `plugin::package` did not run, open the job `plugin::check` and read the last lines of its log.
+You can also read it on the platform: select **Execution Details** in the row of the pipeline.
 
 - `plugin.yaml::$: Additional properties are not allowed ('versoin' was unexpected)`: a field's name is misspelled, the one in
   the brackets. If a required field is missing because of that, there is also `'version' is a required property`.
+  What follows `plugin.yaml::` is the place: `$` is the file itself, and `$.reports[0]` is the first report, `$.reports[1]`
+  the second.
 - The image cannot be pulled, or `pip install` fails: the site may have no internet access, see
   [A site without internet access](#a-site-without-internet-access).
 
 Correct `plugin.yaml` and commit it. The pipeline then runs again.
+
+`plugin::check` only looks at the format of `plugin.yaml`. Whether the names in it match those in `ci/scan.yml` is checked at
+the upload.
 
 > Safari on macOS unpacks downloads by itself. Use another browser, or clear **Open "safe" files after downloading** in
 > Safari's **Settings > General** and download it again.
@@ -66,9 +74,9 @@ Correct `plugin.yaml` and commit it. The pipeline then runs again.
 
 This part is for the system administrator.
 
-1. Open **System Settings > Plugins**, select **Upload Plugin Package** and choose the zip file.
-2. The dialog shows what is in the plugin, with the full CI files. Look through it and select **Approve and Install**. The
-   platform may ask you to sign in again.
+1. Open **System Settings > Plugins**, select **Upload Plugin Package**, choose the zip file and select **Upload**.
+2. The dialog shows what is in the plugin, with the full CI files. Look through it and select **Approve and Install**. If
+   **Confirm operation** opens, enter your password if it asks for it, and select **Verify and run**.
 3. A new plugin is switched off. Turn on its switch in the list.
 
 ### Run the scan and see the report
@@ -98,10 +106,13 @@ Other tools work in the same way.
 
 ### Change files in the browser
 
-1. On the platform's Pipelines page, select any Pipeline ID to open GitLab, then select the project's name at the top of
-   the page.
+1. In **Project List**, select the GitLab icon in the row of your project, then the button that opens it. The project's page
+   opens in GitLab.
 2. Select the file, then **Edit > Edit single file**.
 3. Select **Commit changes** when you are done. Every commit runs a pipeline.
+
+To add a file, select **＋ > New file** above the list of files on the project's page. The name can have directories in it,
+such as `.jobs/try.gitlab-ci.yml`. To delete a file, open it and select **⋮ > Delete** at the top right.
 
 To change several files at once, select **Edit > Web IDE** and commit them together. You can also clone the project to your
 computer. Visual Studio Code with Red Hat's YAML extension then suggests the fields of `plugin.yaml` and marks mistakes.
@@ -120,6 +131,9 @@ bandit_scan::scan:
   artifacts:
     paths: [bandit-report.json]
   rules:
+    # A pipeline for a tag has no branch: do not scan there
+    - if: $CI_COMMIT_BRANCH == null
+      when: never
     - if: $CI_COMMIT_BRANCH =~ $III_BANDIT_SCAN
 ```
 
@@ -165,7 +179,8 @@ subprocess.call("ls " + input(), shell=True)
 
 ### Where the name is used
 
-With another name, change all five places. If you miss one, the upload is refused.
+With another name, change all five places. If you miss one, the upload is refused, even when
+`plugin::check` succeeded.
 
 | File | Place | In this example |
 |---|---|---|
@@ -257,7 +272,13 @@ Replace the line in `ci/scan.yml` that runs Bandit with:
 `${NAME:-default}` means: the value of the variable if it has one, else the default. Here `./tests` is left out by default.
 
 To change it for a project, its owner opens **Settings > CI/CD > Variables** in GitLab and adds the variable
-`BANDIT_SCAN_EXCLUDE`, for example with `./tests,./docs`. Other projects stay as they are.
+`BANDIT_SCAN_EXCLUDE`, for example with `./tests,./docs`. Other projects stay as they are. Change two of GitLab's defaults:
+
+- **Visibility**: choose **Visible**. **Masked** is for secrets, and refuses values with fewer than 8 characters.
+- **Protect variable**: clear it. Otherwise only protected branches, such as the default branch, get the variable. On any
+  other branch the scan uses the default value, and nothing tells you so.
+
+When you name and describe such a variable:
 
 - Begin the variable's name with that of your plugin, so that it does not clash with other tools. It must not begin with
   `III_`, `CI_`, `GITLAB_` or `DEVOPS_`.
