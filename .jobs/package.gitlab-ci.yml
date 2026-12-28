@@ -9,9 +9,9 @@ plugin::check:
     - check-jsonschema --schemafile "$DEVOPS_API/v3/plugins/package.schema.json" plugin.yaml
 
 # Makes the zip file to upload: it is what GitLab gives you when you download the artifacts of this job.
+# It names no image, so that it runs in the default one of the site, which is there without internet access too.
 plugin::package:
   stage: test
-  image: alpine
   needs:
     - job: plugin::check
       optional: true

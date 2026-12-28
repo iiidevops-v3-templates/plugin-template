@@ -50,6 +50,15 @@ Three words to know:
 
 You get a zip file with the name of your project. This is the plugin package: **do not unpack it**.
 
+If the pipeline failed, or `plugin::package` did not run, open the job `plugin::check` and read the last lines of its log:
+
+- `plugin.yaml::$: Additional properties are not allowed ('versoin' was unexpected)`: a field's name is misspelled, the one in
+  the brackets. If a required field is missing because of that, there is also `'version' is a required property`.
+- The image cannot be pulled, or `pip install` fails: the site may have no internet access, see
+  [A site without internet access](#a-site-without-internet-access).
+
+Correct `plugin.yaml` and commit it. The pipeline then runs again.
+
 > Safari on macOS unpacks downloads by itself. Use another browser, or clear **Open "safe" files after downloading** in
 > Safari's **Settings > General** and download it again.
 
@@ -70,7 +79,7 @@ Every project can use the plugin now. Try it on the plugin's own project, as its
 2. Choose the branch and turn on **TODO scan**. If it is not in the list, wait a few minutes and reload the page: the
    platform first has to put the plugin's job into GitLab.
 3. Select **Save and run** and confirm.
-4. When the new pipeline has finished, open **Testing Plugins > TODO scan**.
+4. When the new pipeline has finished, open **Testing Plugins > TODO scan**. If it is not there, reload the page.
 5. There is one entry. Select the report button in its row.
 
 You see a table with the file and line of every `TODO` and `FIXME`. Select a location to open that line in GitLab.
@@ -183,6 +192,8 @@ The JSON of Bandit looks like this (only the parts that are used):
   ]
 }
 ```
+
+For `example.py` there are two entries: line 1, which imports `subprocess`, is low, and line 3, the one above, is high.
 
 - `rows` is where the list is, here `results`. Each item of it is a row of the table.
 - `path` is where a value is in an item. Join levels with dots, such as `location.file`. The first item of a list is `0`,
@@ -377,11 +388,15 @@ If the plugin is installed but there is no report:
 
 ## A site without internet access
 
-- **The template** comes from the platform. Once it was synced, you can choose it for a new project, and this tutorial comes
-  with it.
+- **The template** came with the offline installer when the platform was first installed. You can choose it for a new project,
+  and this tutorial comes with it. The platform's template sync needs GitHub and does not work here, and an upgrade neither
+  adds nor updates templates. If **Plugin Template** is not in the list, download this template on a computer with internet
+  access and put its files into a new project.
 - **The check**: `plugin::check` downloads its tool from the internet. Delete the whole job `plugin::check` from
   `.jobs/package.gitlab-ci.yml`; nothing else has to change. The platform checks the plugin again at the upload, so no
   mistake slips through.
-- **Making the zip file** and the TODO scan only use the image `alpine`.
+- **Making the zip file**: `plugin::package` uses the default image of the site. There is nothing to prepare.
+- **The TODO scan** uses the image `alpine`, which is `alpine:latest`. Ask the administrator of the host to load it on the host
+  that runs the CI jobs first.
 - **Your scanner**: a tool that the job installs while it runs, as with `pip install`, does not work. Put it into an image,
   and ask the administrator of the host to load the image on the host that runs the CI jobs, or into an internal registry.
