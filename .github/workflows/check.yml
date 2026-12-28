@@ -1,0 +1,33 @@
+name: Check the example
+
+# plugin.yaml, the package and the image; nothing is published
+on:
+  push:
+    branches: [notebook-example]
+  pull_request:
+    branches: [notebook-example]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: plugin.yaml has the fields that the platform knows
+        run: pipx run check-jsonschema==0.40.0 --schemafile plugin.schema.json package/plugin.yaml
+      - name: The package is complete and names the image
+        run: |
+          image=registry.example.com/acme/notebook@sha256:$(printf '1%.0s' {1..64})
+          python3 -c 'import build, pathlib, sys; pathlib.Path("notebook.zip").write_bytes(build.package(sys.argv[1]))' "$image"
+          unzip -o notebook.zip -d unpacked
+          pipx run check-jsonschema==0.40.0 --schemafile plugin.schema.json unpacked/plugin.yaml
+          test "$(grep -cF "image: $image" unpacked/plugin.yaml)" = "$(grep -c "image: " package/plugin.yaml)"
+          grep -oE 'entry: \S+' unpacked/plugin.yaml | while read -r _ file; do test -f "unpacked/$file"; done
+      - name: The image is built and its program loads
+        run: |
+          docker build --build-arg VERSION=check --tag notebook image
+          docker run --rm --entrypoint python3 notebook -c 'import notebook.job, notebook.service'
