@@ -122,7 +122,9 @@ bandit_scan::scan:
   artifacts:
     paths: [bandit-report.json]
   rules:
-    # tag 的 pipeline 沒有分支，不要掃描
+    # 專案有開啟掃描時，推送 tag 也會掃描（平台 0.6.0 起）
+    - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
+    # 其他沒有分支的 pipeline 不掃描
     - if: $CI_COMMIT_BRANCH == null
       when: never
     - if: $CI_COMMIT_BRANCH =~ $III_BANDIT_SCAN

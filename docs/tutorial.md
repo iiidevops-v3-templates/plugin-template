@@ -131,7 +131,9 @@ bandit_scan::scan:
   artifacts:
     paths: [bandit-report.json]
   rules:
-    # A pipeline for a tag has no branch: do not scan there
+    # Also scan a pushed tag if the project has the scan on (platform 0.6.0 and later)
+    - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
+    # Not in any other pipeline without a branch
     - if: $CI_COMMIT_BRANCH == null
       when: never
     - if: $CI_COMMIT_BRANCH =~ $III_BANDIT_SCAN
