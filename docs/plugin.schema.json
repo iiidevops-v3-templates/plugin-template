@@ -148,6 +148,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -190,6 +193,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -277,6 +283,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -331,6 +340,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -356,81 +368,6 @@
         "path"
       ],
       "title": "DocumentTop",
-      "type": "object"
-    },
-    "DynamicFormField": {
-      "additionalProperties": false,
-      "description": "Field descriptor for dynamic forms.",
-      "properties": {
-        "key": {
-          "description": "Config key",
-          "minLength": 1,
-          "title": "Key",
-          "type": "string"
-        },
-        "description": {
-          "description": "Field description",
-          "minLength": 1,
-          "title": "Description",
-          "type": "string"
-        },
-        "type": {
-          "$ref": "#/$defs/DynamicFormFieldType",
-          "description": "Field primitive type"
-        },
-        "required": {
-          "default": false,
-          "description": "Whether the field is required",
-          "title": "Required",
-          "type": "boolean"
-        },
-        "default": {
-          "default": null,
-          "description": "Default value",
-          "title": "Default"
-        },
-        "options": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/DynamicFormOption"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Selectable options",
-          "title": "Options"
-        },
-        "placeholder": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Input placeholder",
-          "title": "Placeholder"
-        },
-        "secret": {
-          "default": false,
-          "description": "Whether to mask this field",
-          "title": "Secret",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "key",
-        "description",
-        "type"
-      ],
-      "title": "DynamicFormField",
       "type": "object"
     },
     "DynamicFormFieldType": {
@@ -516,6 +453,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -634,6 +574,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -705,6 +648,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -782,6 +728,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -973,6 +922,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -1085,6 +1037,9 @@
                   "zh-TW"
                 ]
               },
+              "required": [
+                "en"
+              ],
               "type": "object"
             }
           ],
@@ -1292,6 +1247,155 @@
       ],
       "title": "ServiceDefinition",
       "type": "object"
+    },
+    "SettingField": {
+      "additionalProperties": false,
+      "description": "A setting; a number can have a range. What is not declared is left out, as in the stored manifests of before\nthere was any.",
+      "properties": {
+        "key": {
+          "description": "Config key",
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "required": [
+                "en"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Field description",
+          "title": "Description"
+        },
+        "type": {
+          "$ref": "#/$defs/DynamicFormFieldType",
+          "description": "Field primitive type"
+        },
+        "required": {
+          "default": false,
+          "description": "Whether the field is required",
+          "title": "Required",
+          "type": "boolean"
+        },
+        "default": {
+          "default": null,
+          "description": "Default value",
+          "title": "Default"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DynamicFormOption"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Selectable options",
+          "title": "Options"
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Input placeholder",
+          "title": "Placeholder"
+        },
+        "secret": {
+          "default": false,
+          "description": "Whether to mask this field",
+          "title": "Secret",
+          "type": "boolean"
+        },
+        "localized_description": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "required": [
+                "en"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "``description`` by the ui's languages, if the package has it so; ``description`` is the English",
+          "title": "Localized Description"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The least that a number can be",
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The most that a number can be",
+          "title": "Maximum"
+        }
+      },
+      "required": [
+        "key",
+        "description",
+        "type"
+      ],
+      "title": "SettingField",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -1332,22 +1436,99 @@
               "zh-TW"
             ]
           },
+          "required": [
+            "en"
+          ],
           "type": "object"
         }
       ],
       "title": "Title"
     },
     "description": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        {
+          "additionalProperties": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "en",
+              "zh-TW"
+            ]
+          },
+          "required": [
+            "en"
+          ],
+          "type": "object"
+        }
+      ],
       "default": "",
-      "maxLength": 2000,
-      "title": "Description",
-      "type": "string"
+      "title": "Description"
+    },
+    "localized_description": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "en",
+              "zh-TW"
+            ]
+          },
+          "required": [
+            "en"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "``description`` by the ui's languages, if the package has it so; ``description`` is the English",
+      "title": "Localized Description"
     },
     "author": {
       "default": "",
       "maxLength": 200,
       "title": "Author",
       "type": "string"
+    },
+    "min_platform_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The oldest platform it works on, \"0.7\" or \"0.7.1\": an older one refuses it. Since platform 0.6",
+      "title": "Min Platform Version"
+    },
+    "max_platform_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The newest platform it was tested on; \"0.9\" is each 0.9.x. A newer one only warns. Since platform 0.6",
+      "title": "Max Platform Version"
     },
     "ci": {
       "items": {
@@ -1409,7 +1590,7 @@
     },
     "settings": {
       "items": {
-        "$ref": "#/$defs/DynamicFormField"
+        "$ref": "#/$defs/SettingField"
       },
       "maxItems": 50,
       "title": "Settings",
