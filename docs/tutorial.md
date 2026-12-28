@@ -342,6 +342,9 @@ A service runs all the time, and takes memory of the host all the time.
 For a job or a service, look at the [notebook example](https://github.com/iiidevops-v3-templates/plugin-template/tree/notebook-example)
 too. It has a service, a page, a database, events and jobs that work together. A plugin that only scans in CI does not need it.
 
+Every field of `plugin.yaml`, and all that a job or a service gets from the platform, is in the
+[specification](specification.md).
+
 ### Before you make a job of the platform or a service
 
 - **The site has to run the container service for plugins.** Without it the plugin can be installed but not enabled. Ask the

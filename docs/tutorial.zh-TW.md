@@ -315,6 +315,8 @@ max_platform_version: "0.9" # 您測試過的最新版本，這裡包含所有 0
 要做工作或服務時，可以參考[筆記本範例](https://github.com/iiidevops-v3-templates/plugin-template/blob/notebook-example/README.zh-TW.md)，
 裡面有可以一起運作的服務、頁面、資料庫、事件與工作。只做 CI 掃描的外掛用不到。
 
+`plugin.yaml` 的所有欄位，以及工作與服務能從平台拿到什麼，請看[完整規格](specification.md)（英文）。
+
 ### 工作與服務要先確認的事
 
 - **站台要有啟用外掛的容器服務。** 沒有的話可以安裝，但不能啟用，請主機管理者設定。
