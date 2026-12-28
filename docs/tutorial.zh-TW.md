@@ -286,6 +286,17 @@ try:
 - 以前的報告會保留，並維持當時的樣子。
 - 不要改 `name`，改了就變成另一個外掛。
 
+### 指定平台版本
+
+**平台 0.6.0 起才能使用。** 這兩行都可以不寫。平台 0.5 不認得，會拒絕有這兩行的外掛包，所以外掛也要給平台 0.5 使用時，請不要寫。
+
+```yaml
+min_platform_version: "0.7" # 比這個版本舊的平台不能安裝，並會顯示需要的版本
+max_platform_version: "0.9" # 您測試過的最新版本，這裡包含所有 0.9.x；更新的平台仍可安裝，但會提醒
+```
+
+引號要保留，否則 YAML 會把 `0.10` 讀成 `0.1`。
+
 ## 我想做什麼
 
 這個範本做的是第一種。三種可以放在同一個外掛裡。
@@ -355,6 +366,8 @@ routes:
 - 要在專案的選單加上自己的頁面，請用 `ui`，並把網頁放在 `ui/` 目錄。記得也在 `.jobs/package.gitlab-ci.yml` 的 `paths`
   加上 `ui/`，否則不會打包進去。
 
+<!-- 平台會連到這個標題，請不要修改文字。 -->
+
 ## 上傳被拒絕時
 
 上傳的視窗會逐條列出檔案、欄位與原因。常見的有：
@@ -366,6 +379,7 @@ routes:
 | `every rule must be "when: never" or have an "if" …` | `rules` 沒有寫，或 `III_` 後面的名稱不對 |
 | `… is not a job of this package` | `reports` 的 `job` 和 `ci/scan.yml` 裡的名稱不同 |
 | `not allowed at the top level` | `ci/scan.yml` 有 `variables`、`include` 之類的全域設定，請移到 job 裡 |
+| 外掛需要較新的平台版本 | 請系統管理員更新平台，或另外提供支援舊平台的版本 |
 | `Extra inputs are not permitted` | 欄位名稱打錯，或這個版本的平台還沒有這個欄位 |
 
 外掛裝好了但沒有看到報告：

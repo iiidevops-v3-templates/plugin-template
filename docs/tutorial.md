@@ -311,6 +311,18 @@ When you name and describe such a variable:
 - Earlier reports stay, and look as they did.
 - Do not change `name`, or it is another plugin.
 
+### Name the versions of the platform
+
+**Only for platform 0.6.0 and later.** Both lines are optional. Platform 0.5 does not know them and refuses a package that
+has them, so leave them out if people with platform 0.5 use your plugin too.
+
+```yaml
+min_platform_version: "0.7" # an older platform refuses the package and tells the version it needs
+max_platform_version: "0.9" # the newest one you tested, here each 0.9.x; a newer one installs it, with a note
+```
+
+Keep the quotes: without them YAML reads `0.10` as `0.1`.
+
 ## What do you want to do?
 
 This template is the first kind. One plugin can have all three.
@@ -388,6 +400,8 @@ routes:
 - To add a page of your own to the menu of a project, use `ui` and put the page in the directory `ui/`. Add `ui/` to `paths`
   in `.jobs/package.gitlab-ci.yml` too, or it is not in the zip file.
 
+<!-- The platform links to this heading. Keep its text. -->
+
 ## When the upload is refused
 
 The dialog lists every problem with its file, its field and the reason. The common ones:
@@ -399,6 +413,7 @@ The dialog lists every problem with its file, its field and the reason. The comm
 | `every rule must be "when: never" or have an "if" …` | `rules` is missing, or the name after `III_` is wrong |
 | `… is not a job of this package` | The `job` in `reports` is not the name in `ci/scan.yml` |
 | `not allowed at the top level` | `ci/scan.yml` has `variables`, `include` or the like for the whole pipeline. Move it into the job |
+| The plugin needs a newer version of the platform | Ask the system administrator to update the platform, or offer a version of the plugin for the older one |
 | `Extra inputs are not permitted` | A field's name is misspelled, or this version of the platform does not know the field yet |
 
 If the plugin is installed but there is no report:
