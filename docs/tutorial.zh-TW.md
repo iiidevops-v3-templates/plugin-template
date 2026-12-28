@@ -124,6 +124,7 @@ bandit_scan::scan:
   rules:
     # 專案有開啟掃描時，推送 tag 也會掃描（平台 0.6.0 起）
     - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
+      allow_failure: true # 掃描失敗不擋釋出版本
     # 其他沒有分支的 pipeline 不掃描
     - if: $CI_COMMIT_BRANCH == null
       when: never

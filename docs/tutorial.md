@@ -133,6 +133,7 @@ bandit_scan::scan:
   rules:
     # Also scan a pushed tag if the project has the scan on (platform 0.6.0 and later)
     - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
+      allow_failure: true # a scan must not hold up a release
     # Not in any other pipeline without a branch
     - if: $CI_COMMIT_BRANCH == null
       when: never
