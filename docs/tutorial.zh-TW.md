@@ -282,6 +282,9 @@ try:
 
 選擇時從上往下看，能用 CI job 就用 CI job。工作執行完就結束；服務會一直執行，也一直佔用主機的記憶體。
 
+要做工作或服務時，可以參考[筆記本範例](https://github.com/iiidevops-v3-templates/plugin-template/blob/notebook-example/README.zh-TW.md)，
+裡面有可以一起運作的服務、頁面、資料庫、事件與工作。只做 CI 掃描的外掛用不到。
+
 ### 工作與服務要先確認的事
 
 - **站台要有啟用外掛的容器服務。** 沒有的話可以安裝，但不能啟用，請主機管理者設定。
@@ -368,3 +371,5 @@ routes:
 - **TODO 掃描**：使用 `alpine` 映像，也就是 `alpine:latest`。請主機管理者先把它放到執行 CI job 的主機。
 - **您的掃描工具**：job 執行時才安裝的工具（例如 `pip install`）不能用。請把工具做進映像，再請主機管理者把映像放到
   執行 CI job 的主機，或放到內部的映像庫。
+- **筆記本範例**：不在您的專案裡，請在能連外網的電腦下載：
+  <https://github.com/iiidevops-v3-templates/plugin-template/tree/notebook-example>。

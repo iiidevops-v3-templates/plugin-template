@@ -304,6 +304,9 @@ This template is the first kind. One plugin can have all three.
 Read the table from the top, and use a CI job if it can do what you want. A job of the platform ends when its work is done.
 A service runs all the time, and takes memory of the host all the time.
 
+For a job or a service, look at the [notebook example](https://github.com/iiidevops-v3-templates/plugin-template/tree/notebook-example)
+too. It has a service, a page, a database, events and jobs that work together. A plugin that only scans in CI does not need it.
+
 ### Before you make a job of the platform or a service
 
 - **The site has to run the container service for plugins.** Without it the plugin can be installed but not enabled. Ask the
@@ -400,3 +403,5 @@ If the plugin is installed but there is no report:
   that runs the CI jobs first.
 - **Your scanner**: a tool that the job installs while it runs, as with `pip install`, does not work. Put it into an image,
   and ask the administrator of the host to load the image on the host that runs the CI jobs, or into an internal registry.
+- **The notebook example** is not in your project. Download it on a computer with internet access, from
+  <https://github.com/iiidevops-v3-templates/plugin-template/tree/notebook-example>.
