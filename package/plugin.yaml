@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../plugin.schema.json
+api_version: v1
+name: notebook
+version: 1.0.0
+title: Notebook (example)
+description: Shows every part of a plugin package once. Not for real work.
+author: DevOps Team
+
+# build.py puts the image it made in place of this one, everywhere
+service:
+  image: registry.example.com/notebook@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  port: 8080
+  health: /health
+  memory: 128Mi
+
+database: true
+
+routes: # /events is in none of them, or users could make up events
+  - { path: /me, access: user }
+  - { path: /received-events, access: user } # the service lets only system administrators see them
+  - { path: "/projects/{project_id}/**", access: project_member, project_param: project_id }
+
+# Every project, also those that did not switch the plugin on. Leave it out if you can: the plugin then only reaches the
+# projects that did, and gets neither the users nor the events of users (user.* below).
+projects: all
+scopes:
+  - user:read # who uses the page; and with `projects: all` all users
+  - project:read # the projects and their members, also in the job summary
+  - project_ai:read # the job write_note
+  - repo:write # the job write_note
+
+events:
+  - user.created
+  - user.updated
+  - user.enabled
+  - user.disabled
+  - user.deleted
+  - project.created
+  - project.updated
+  - project.deleted
+  - member.added
+  - member.removed
+  - report.completed
+
+egress: # only the job write_note, when it is told to ask the model
+  - generativelanguage.googleapis.com
+  - api.groq.com
+  - api.openai.com
+  - openrouter.ai
+
+ui:
+  - slot: project.tab
+    title: { en: Notebook (example), zh-TW: 筆記本（範例） }
+    entry: ui/index.html
+
+settings:
+  - key: greeting
+    type: string
+    description: The first line of the plugin's page
+    default: Hello from the notebook
+  - key: password
+    type: password
+    description: An example of a secret, nothing uses it. Has to be set before the plugin can be enabled
+    required: true
+
+# Nothing in `requires`: with `platform: [project_ai]` a project without AI could not switch the plugin on at all
+jobs:
+  - id: write_note
+    title: { en: Write a note to the repository, zh-TW: 將筆記寫入儲存庫 }
+    image: registry.example.com/notebook@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    timeout: 900
+    memory: 256Mi
+    manual:
+      access: project_manager
+      inputs:
+        - { id: title, type: text, title: { en: Title, zh-TW: 標題 }, required: true, default: Hello }
+        - { id: text, type: textarea, title: { en: Text, zh-TW: 內容 } }
+        - { id: branch, type: branch, title: { en: Start from branch (empty for the default one), zh-TW: 來源分支（留空為預設分支） } }
+        - id: push_to
+          type: select
+          title: { en: Push to, zh-TW: 推送到 }
+          default: own
+          options:
+            - { value: own, title: { en: The plugin's own branch notebook/note, zh-TW: 外掛自己的分支 notebook/note } }
+            - { value: same, title: { en: "The same branch, refused when it is protected", zh-TW: 來源分支（受保護時會被拒絕） } }
+        - { id: ai, type: project_ai, title: { en: AI setting (empty for the default one), zh-TW: AI 設定（留空為預設設定） } }
+        - { id: ask_model, type: boolean, title: { en: Add a summary by the AI model, zh-TW: 加上 AI 模型寫的摘要 }, default: false }
+
+  - id: summary
+    title: { en: Summarize the project, zh-TW: 專案摘要 }
+    image: registry.example.com/notebook@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    timeout: 300
+    memory: 64Mi
+    retries: 1
+    schedule: 0 2 * * * # in UTC, for each project up to an hour later
+    events: [project.updated, project.deleted, report.completed]
+    manual: { access: project_member }

@@ -1,0 +1,1512 @@
+{
+  "$defs": {
+    "CiDefinition": {
+      "additionalProperties": false,
+      "description": "One GitLab CI file, switched on per branch by the CI variable ``III_<ID>``.",
+      "properties": {
+        "id": {
+          "description": "The plugin name, or the plugin name, an underscore and more",
+          "maxLength": 50,
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "file": {
+          "description": "The CI file in the package, e.g. ci/scan.yml",
+          "maxLength": 200,
+          "title": "File",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "file",
+        "title"
+      ],
+      "title": "CiDefinition",
+      "type": "object"
+    },
+    "CiVariableDefinition": {
+      "additionalProperties": false,
+      "description": "A CI/CD variable that the plugin sets in the GitLab projects of the projects it reaches.",
+      "properties": {
+        "key": {
+          "maxLength": 255,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Key",
+          "type": "string"
+        },
+        "masked": {
+          "default": false,
+          "description": "GitLab hides it in the jobs' logs; it then needs 8 characters and no whitespace",
+          "title": "Masked",
+          "type": "boolean"
+        },
+        "protected": {
+          "default": false,
+          "description": "Only for jobs of protected branches and tags",
+          "title": "Protected",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "CiVariableDefinition",
+      "type": "object"
+    },
+    "ColumnType": {
+      "enum": [
+        "text",
+        "severity",
+        "link",
+        "source"
+      ],
+      "title": "ColumnType",
+      "type": "string"
+    },
+    "DocumentCategories": {
+      "additionalProperties": false,
+      "description": "The list an item has of what it falls under, e.g. CWE and OWASP. The paths are from an entry of the list.",
+      "properties": {
+        "rows": {
+          "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Rows",
+          "type": "string"
+        },
+        "type": {
+          "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "rows",
+        "type",
+        "name"
+      ],
+      "title": "DocumentCategories",
+      "type": "object"
+    },
+    "DocumentCount": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "type": {
+          "description": "Of the categories to count, e.g. owasp",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "type"
+      ],
+      "title": "DocumentCount",
+      "type": "object"
+    },
+    "DocumentDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "path": {
+          "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/DocumentDetailType",
+          "default": "text"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The first line of a source",
+          "title": "Line"
+        },
+        "end_line": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Its last line",
+          "title": "End Line"
+        }
+      },
+      "required": [
+        "title",
+        "path"
+      ],
+      "title": "DocumentDetail",
+      "type": "object"
+    },
+    "DocumentDetailType": {
+      "enum": [
+        "text",
+        "link",
+        "source"
+      ],
+      "title": "DocumentDetailType",
+      "type": "string"
+    },
+    "DocumentInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "path": {
+          "description": "From the top of the file, not in an item",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/DocumentInfoType",
+          "default": "text"
+        }
+      },
+      "required": [
+        "title",
+        "path"
+      ],
+      "title": "DocumentInfo",
+      "type": "object"
+    },
+    "DocumentInfoType": {
+      "enum": [
+        "text",
+        "time"
+      ],
+      "title": "DocumentInfoType",
+      "type": "string"
+    },
+    "DocumentTop": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "path": {
+          "description": "What to count the items by, e.g. their file",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "title",
+        "path"
+      ],
+      "title": "DocumentTop",
+      "type": "object"
+    },
+    "DynamicFormField": {
+      "additionalProperties": false,
+      "description": "Field descriptor for dynamic forms.",
+      "properties": {
+        "key": {
+          "description": "Config key",
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "description": {
+          "description": "Field description",
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/DynamicFormFieldType",
+          "description": "Field primitive type"
+        },
+        "required": {
+          "default": false,
+          "description": "Whether the field is required",
+          "title": "Required",
+          "type": "boolean"
+        },
+        "default": {
+          "default": null,
+          "description": "Default value",
+          "title": "Default"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DynamicFormOption"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Selectable options",
+          "title": "Options"
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Input placeholder",
+          "title": "Placeholder"
+        },
+        "secret": {
+          "default": false,
+          "description": "Whether to mask this field",
+          "title": "Secret",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "description",
+        "type"
+      ],
+      "title": "DynamicFormField",
+      "type": "object"
+    },
+    "DynamicFormFieldType": {
+      "description": "Primitive input types a dynamic form field can render as.",
+      "enum": [
+        "string",
+        "number",
+        "boolean",
+        "password",
+        "date",
+        "time",
+        "datetime",
+        "select",
+        "multi_select",
+        "textarea"
+      ],
+      "title": "DynamicFormFieldType",
+      "type": "string"
+    },
+    "DynamicFormOption": {
+      "additionalProperties": false,
+      "description": "Option for select/multi-select fields.",
+      "properties": {
+        "label": {
+          "description": "Human-readable option label",
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "description": "Option value",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "title": "DynamicFormOption",
+      "type": "object"
+    },
+    "FigureType": {
+      "enum": [
+        "number",
+        "percentage"
+      ],
+      "title": "FigureType",
+      "type": "string"
+    },
+    "JobAccess": {
+      "enum": [
+        "project_manager",
+        "project_member"
+      ],
+      "title": "JobAccess",
+      "type": "string"
+    },
+    "JobDefinition": {
+      "additionalProperties": false,
+      "description": "A container that the platform starts, and that ends by itself.",
+      "properties": {
+        "id": {
+          "maxLength": 50,
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "image": {
+          "description": "Pinned by digest: what runs is what was approved",
+          "pattern": "^[a-z0-9][A-Za-z0-9._:/-]{0,254}@sha256:[0-9a-f]{64}$",
+          "title": "Image",
+          "type": "string"
+        },
+        "timeout": {
+          "default": 3600,
+          "description": "In seconds, from the start of the container",
+          "maximum": 86400,
+          "minimum": 60,
+          "title": "Timeout",
+          "type": "integer"
+        },
+        "memory": {
+          "default": "512Mi",
+          "description": "The most it may use, e.g. 512Mi or 1Gi",
+          "pattern": "^[1-9][0-9]{0,4}(Mi|Gi)$",
+          "title": "Memory",
+          "type": "string"
+        },
+        "retries": {
+          "default": 0,
+          "description": "After a failure; never when it was started by hand",
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Retries",
+          "type": "integer"
+        },
+        "manual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ManualStart"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Without it, people cannot start the job"
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A cron expression in UTC, once an hour at most: started for each project",
+          "title": "Schedule"
+        },
+        "events": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PluginEventType"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Each starts a run",
+          "title": "Events"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "image"
+      ],
+      "title": "JobDefinition",
+      "type": "object"
+    },
+    "JobInput": {
+      "additionalProperties": false,
+      "description": "A field of the form that starts a job by hand.",
+      "properties": {
+        "id": {
+          "maxLength": 50,
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/JobInputType"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "options": {
+          "description": "Of a select",
+          "items": {
+            "$ref": "#/$defs/JobInputOption"
+          },
+          "maxItems": 100,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title"
+      ],
+      "title": "JobInput",
+      "type": "object"
+    },
+    "JobInputOption": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        }
+      },
+      "required": [
+        "value",
+        "title"
+      ],
+      "title": "JobInputOption",
+      "type": "object"
+    },
+    "JobInputType": {
+      "enum": [
+        "text",
+        "textarea",
+        "select",
+        "boolean",
+        "branch",
+        "project_ai"
+      ],
+      "title": "JobInputType",
+      "type": "string"
+    },
+    "ManualStart": {
+      "additionalProperties": false,
+      "properties": {
+        "access": {
+          "$ref": "#/$defs/JobAccess",
+          "default": "project_manager"
+        },
+        "inputs": {
+          "description": "The form, in this order",
+          "items": {
+            "$ref": "#/$defs/JobInput"
+          },
+          "maxItems": 30,
+          "title": "Inputs",
+          "type": "array"
+        }
+      },
+      "title": "ManualStart",
+      "type": "object"
+    },
+    "PageDefinition": {
+      "additionalProperties": false,
+      "description": "A page of the package's ``ui/`` that the ui shows in a sandboxed frame.",
+      "properties": {
+        "slot": {
+          "description": "project.tab: among the pages of each project that switched the plugin on; site.page: once for the site, for everybody signed in, only with projects: all",
+          "enum": [
+            "project.tab",
+            "site.page"
+          ],
+          "title": "Slot",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "entry": {
+          "description": "ui/index.html",
+          "maxLength": 200,
+          "pattern": "^ui(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+\\.html$",
+          "title": "Entry",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slot",
+        "title",
+        "entry"
+      ],
+      "title": "PageDefinition",
+      "type": "object"
+    },
+    "PluginEventType": {
+      "description": "What a plugin may subscribe to in its manifest's ``events``; its data are ids.",
+      "enum": [
+        "user.created",
+        "user.updated",
+        "user.enabled",
+        "user.disabled",
+        "user.deleted",
+        "project.created",
+        "project.updated",
+        "project.deleted",
+        "member.added",
+        "member.removed",
+        "report.completed"
+      ],
+      "title": "PluginEventType",
+      "type": "string"
+    },
+    "PluginScopeName": {
+      "description": "What a plugin may ask for in its manifest's ``scopes``; an endpoint opens itself with one.",
+      "enum": [
+        "project:read",
+        "release:read",
+        "report:read",
+        "source:read",
+        "activity:write",
+        "user:read",
+        "project_ai:read",
+        "repo:read",
+        "repo:write"
+      ],
+      "title": "PluginScopeName",
+      "type": "string"
+    },
+    "ReportColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "path": {
+          "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/ColumnType",
+          "default": "text"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The line number of a source column",
+          "title": "Line"
+        }
+      },
+      "required": [
+        "title",
+        "path"
+      ],
+      "title": "ReportColumn",
+      "type": "object"
+    },
+    "ReportDefinition": {
+      "additionalProperties": false,
+      "description": "A JSON report the platform reads from a CI job's artifacts, or asks the plugin's service for once the job\nsucceeded.",
+      "properties": {
+        "id": {
+          "maxLength": 50,
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/ReportType"
+        },
+        "job": {
+          "description": "Name of the CI job, in this package, that makes the report",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Job",
+          "type": "string"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The JSON file in its artifacts",
+          "title": "Artifact"
+        },
+        "from_service": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "pattern": "^/[A-Za-z0-9._~/-]*[A-Za-z0-9_~-]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Instead of artifact: the path in the service that gives the JSON",
+          "title": "From Service"
+        },
+        "view": {
+          "$ref": "#/$defs/ReportView"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "type",
+        "job",
+        "view"
+      ],
+      "title": "ReportDefinition",
+      "type": "object"
+    },
+    "ReportDocument": {
+      "additionalProperties": false,
+      "description": "How the ui draws the report as a document to print and hand over.",
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "info": {
+          "items": {
+            "$ref": "#/$defs/DocumentInfo"
+          },
+          "maxItems": 20,
+          "title": "Info",
+          "type": "array"
+        },
+        "name": {
+          "description": "The heading of an item",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Markdown",
+          "title": "Description"
+        },
+        "details": {
+          "items": {
+            "$ref": "#/$defs/DocumentDetail"
+          },
+          "maxItems": 20,
+          "title": "Details",
+          "type": "array"
+        },
+        "categories": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DocumentCategories"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "top": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DocumentTop"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "counts": {
+          "items": {
+            "$ref": "#/$defs/DocumentCount"
+          },
+          "maxItems": 5,
+          "title": "Counts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "name"
+      ],
+      "title": "ReportDocument",
+      "type": "object"
+    },
+    "ReportFigure": {
+      "additionalProperties": false,
+      "description": "A number about the whole report, for the lists of reports and the trend.",
+      "properties": {
+        "key": {
+          "description": "Keep it in later versions: the trend goes by it",
+          "maxLength": 50,
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Title"
+        },
+        "path": {
+          "description": "From the top of the file, not in an item",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/FigureType",
+          "default": "number"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "path"
+      ],
+      "title": "ReportFigure",
+      "type": "object"
+    },
+    "ReportType": {
+      "enum": [
+        "sast",
+        "dependency_scanning",
+        "sbom",
+        "other"
+      ],
+      "title": "ReportType",
+      "type": "string"
+    },
+    "ReportView": {
+      "additionalProperties": false,
+      "description": "How the ui draws a JSON report: a table with one row per item of the list at ``rows``.",
+      "properties": {
+        "rows": {
+          "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Rows",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "An item's severity; the summary counts by it",
+          "title": "Severity"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/ReportColumn"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "figures": {
+          "items": {
+            "$ref": "#/$defs/ReportFigure"
+          },
+          "maxItems": 8,
+          "title": "Figures",
+          "type": "array"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReportDocument"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "rows",
+        "columns"
+      ],
+      "title": "ReportView",
+      "type": "object"
+    },
+    "Requirements": {
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "description": "What a project needs before it switches the plugin on, and for each run of a job; project_ai: an AI token and model",
+          "items": {
+            "const": "project_ai",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "title": "Platform",
+          "type": "array"
+        },
+        "free_ai": {
+          "default": false,
+          "description": "The plugin also works with the free OpenCode, which has no token: it then counts as project_ai, and the plugin gets it. Only the OpenCode program can use it, and its models may learn from what they get",
+          "title": "Free Ai",
+          "type": "boolean"
+        }
+      },
+      "title": "Requirements",
+      "type": "object"
+    },
+    "RouteAccess": {
+      "enum": [
+        "user",
+        "project_member",
+        "public"
+      ],
+      "title": "RouteAccess",
+      "type": "string"
+    },
+    "RouteDefinition": {
+      "additionalProperties": false,
+      "description": "Requests to ``/v3/ext/<name><path>`` that the platform passes on to the service.",
+      "properties": {
+        "path": {
+          "description": "/works, /works/{id} (one segment) or /works/** (/works and all below it)",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^(/([A-Za-z0-9._~-]+|\\{[a-z][a-z0-9_]*\\}))*(/|/\\*\\*)?$",
+          "title": "Path",
+          "type": "string"
+        },
+        "access": {
+          "$ref": "#/$defs/RouteAccess"
+        },
+        "project_param": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the project's id is: a {segment} of the path, else a query parameter",
+          "title": "Project Param"
+        }
+      },
+      "required": [
+        "path",
+        "access"
+      ],
+      "title": "RouteDefinition",
+      "type": "object"
+    },
+    "ServiceDefinition": {
+      "additionalProperties": false,
+      "description": "A container the platform keeps running while the plugin is enabled.",
+      "properties": {
+        "image": {
+          "description": "Pinned by digest: what runs is what was approved",
+          "pattern": "^[a-z0-9][A-Za-z0-9._:/-]{0,254}@sha256:[0-9a-f]{64}$",
+          "title": "Image",
+          "type": "string"
+        },
+        "port": {
+          "description": "Where it serves HTTP",
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        },
+        "health": {
+          "description": "Answers GET with 2xx once the service can take requests; an update waits for it",
+          "maxLength": 200,
+          "pattern": "^/[A-Za-z0-9._~/-]*$",
+          "title": "Health",
+          "type": "string"
+        },
+        "memory": {
+          "default": "512Mi",
+          "description": "The most it may use, e.g. 512Mi or 1Gi",
+          "pattern": "^[1-9][0-9]{0,4}(Mi|Gi)$",
+          "title": "Memory",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image",
+        "port",
+        "health"
+      ],
+      "title": "ServiceDefinition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "const": "v1",
+      "title": "Api Version",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 50,
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "title": "Name",
+      "type": "string"
+    },
+    "version": {
+      "maxLength": 50,
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$",
+      "title": "Version",
+      "type": "string"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "en",
+              "zh-TW"
+            ]
+          },
+          "type": "object"
+        }
+      ],
+      "title": "Title"
+    },
+    "description": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Description",
+      "type": "string"
+    },
+    "author": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Author",
+      "type": "string"
+    },
+    "ci": {
+      "items": {
+        "$ref": "#/$defs/CiDefinition"
+      },
+      "maxItems": 20,
+      "title": "Ci",
+      "type": "array"
+    },
+    "service": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServiceDefinition"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "routes": {
+      "description": "The first that matches decides; without one, 404",
+      "items": {
+        "$ref": "#/$defs/RouteDefinition"
+      },
+      "maxItems": 50,
+      "title": "Routes",
+      "type": "array"
+    },
+    "database": {
+      "default": false,
+      "description": "A PostgreSQL database for the service; an update stops the old version, to copy the data",
+      "title": "Database",
+      "type": "boolean"
+    },
+    "jobs": {
+      "items": {
+        "$ref": "#/$defs/JobDefinition"
+      },
+      "maxItems": 20,
+      "title": "Jobs",
+      "type": "array"
+    },
+    "reports": {
+      "items": {
+        "$ref": "#/$defs/ReportDefinition"
+      },
+      "maxItems": 20,
+      "title": "Reports",
+      "type": "array"
+    },
+    "ui": {
+      "items": {
+        "$ref": "#/$defs/PageDefinition"
+      },
+      "maxItems": 5,
+      "title": "Ui",
+      "type": "array"
+    },
+    "settings": {
+      "items": {
+        "$ref": "#/$defs/DynamicFormField"
+      },
+      "maxItems": 50,
+      "title": "Settings",
+      "type": "array"
+    },
+    "managed_settings": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "pattern": "^DEVOPS__[A-Z0-9_]+$",
+            "type": "string"
+          },
+          {
+            "items": {
+              "pattern": "^DEVOPS__[A-Z0-9_]+$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        ]
+      },
+      "description": "Settings that the deployment gives, and the environment variable or secret file of the worker that has each; of a list the first one with a value. Only for a package that comes with the platform",
+      "title": "Managed Settings",
+      "type": "object"
+    },
+    "scopes": {
+      "description": "What a service or job may call",
+      "items": {
+        "$ref": "#/$defs/PluginScopeName"
+      },
+      "title": "Scopes",
+      "type": "array"
+    },
+    "projects": {
+      "default": "enabled",
+      "description": "The projects a service or job reaches: those that switched it on, or all",
+      "enum": [
+        "enabled",
+        "all"
+      ],
+      "title": "Projects",
+      "type": "string"
+    },
+    "events": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/PluginEventType"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What the platform tells the service, with a POST to /events",
+      "title": "Events"
+    },
+    "alerts": {
+      "default": false,
+      "description": "A service or job may tell the system administrators of trouble",
+      "title": "Alerts",
+      "type": "boolean"
+    },
+    "ci_variables": {
+      "description": "The CI/CD variables that a service or job may set in GitLab",
+      "items": {
+        "$ref": "#/$defs/CiVariableDefinition"
+      },
+      "maxItems": 20,
+      "title": "Ci Variables",
+      "type": "array"
+    },
+    "egress": {
+      "description": "The hosts outside that the service and the jobs connect to, or ${settings.<key>}: shown for the approval, not enforced",
+      "items": {
+        "maxLength": 253,
+        "pattern": "^((\\*\\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?|\\$\\{settings\\.[A-Za-z0-9_.-]+\\})$",
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Egress",
+      "type": "array"
+    },
+    "requires": {
+      "$ref": "#/$defs/Requirements"
+    }
+  },
+  "required": [
+    "api_version",
+    "name",
+    "version",
+    "title"
+  ],
+  "title": "PluginManifest",
+  "type": "object"
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Notebook</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Of the platform. Every page has to load it: it is the only way to the plugin's service -->
+    <script src="/plugin-sdk/v1.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <h1 id="greeting"></h1>
+
+    <h2 data-text="checks"></h2>
+    <table id="checks"></table>
+
+    <h2 data-text="notes"></h2>
+    <p>
+      <input id="note" maxlength="2000" data-label="noteText" />
+      <button id="add-note" data-text="add"></button>
+    </p>
+    <ul id="notes"></ul>
+
+    <h2 data-text="files"></h2>
+    <p>
+      <input id="file" type="file" data-label="file" />
+      <button id="add-file" data-text="upload"></button>
+    </p>
+    <ul id="files"></ul>
+
+    <h2 data-text="members"></h2>
+    <p id="members"></p>
+
+    <h2 data-text="events"></h2>
+    <p>
+      <button id="refresh" data-text="refresh"></button>
+      <button id="all-events" data-text="allEvents"></button>
+    </p>
+    <table id="events"></table>
+  </body>
+</html>
