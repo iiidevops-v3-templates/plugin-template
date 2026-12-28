@@ -131,10 +131,7 @@ bandit_scan::scan:
   artifacts:
     paths: [bandit-report.json]
   rules:
-    # Also scan a pushed tag if the project has the scan on (platform 0.6.0 and later)
-    - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
-      allow_failure: true # a scan must not hold up a release
-    # Not in any other pipeline without a branch
+    # A pipeline for a tag has no branch: do not scan there
     - if: $CI_COMMIT_BRANCH == null
       when: never
     - if: $CI_COMMIT_BRANCH =~ $III_BANDIT_SCAN
@@ -313,6 +310,19 @@ When you name and describe such a variable:
   deletes the files of a job after some time.
 - Earlier reports stay, and look as they did.
 - Do not change `name`, or it is another plugin.
+
+### Also scan when a tag is pushed
+
+**Only for platform 0.6.0 and later.** Releasing a version in a project pushes a tag. To have a report of just that version,
+put this at the top of `rules` in `ci/scan.yml`, above what is there, with the variable of your own plugin:
+
+```yaml
+    - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
+      allow_failure: true # a scan must not hold up a release
+```
+
+A tag is then scanned if the project has the scan on for any branch. Platform 0.5 refuses a package with this rule, so leave
+it out if people with platform 0.5 use your plugin too.
 
 ### Name the versions of the platform
 

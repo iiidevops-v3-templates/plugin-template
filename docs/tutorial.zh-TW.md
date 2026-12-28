@@ -122,10 +122,7 @@ bandit_scan::scan:
   artifacts:
     paths: [bandit-report.json]
   rules:
-    # 專案有開啟掃描時，推送 tag 也會掃描（平台 0.6.0 起）
-    - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
-      allow_failure: true # 掃描失敗不擋釋出版本
-    # 其他沒有分支的 pipeline 不掃描
+    # tag 的 pipeline 沒有分支，不要掃描
     - if: $CI_COMMIT_BRANCH == null
       when: never
     - if: $CI_COMMIT_BRANCH =~ $III_BANDIT_SCAN
@@ -288,6 +285,18 @@ try:
 - 要退回舊版時，上傳舊的 zip 即可，畫面會標示「**降版**」。請保留每一版的 zip，GitLab 過一段時間會刪除 job 的檔案。
 - 以前的報告會保留，並維持當時的樣子。
 - 不要改 `name`，改了就變成另一個外掛。
+
+### 推送 tag 時也掃描
+
+**平台 0.6.0 起才能使用。** 專案釋出版本時會推送 tag。要讓那個版本有自己的報告，請把下面這段加到 `ci/scan.yml` 的 `rules`
+最前面，原有的規則保留，並把變數換成您的外掛的名稱：
+
+```yaml
+    - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
+      allow_failure: true # 掃描失敗不擋釋出版本
+```
+
+專案只要有任何分支開啟掃描，推送 tag 時就會掃描。平台 0.5 會拒絕有這條規則的外掛包，所以外掛也要給平台 0.5 使用時，請不要加。
 
 ### 指定平台版本
 
