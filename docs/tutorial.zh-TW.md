@@ -298,12 +298,48 @@ try:
 
 專案只要有任何分支開啟掃描，推送 tag 時就會掃描。平台 0.5 會拒絕有這條規則的外掛包，所以外掛也要給平台 0.5 使用時，請不要加。
 
+### 讓報告顯示更多資訊
+
+**平台 0.6.0 起才能使用。** 平台 0.5 會拒絕有這些內容的外掛包，所以外掛也要給平台 0.5 使用時，請不要寫；不需要支援 0.5 時，
+請加上 `min_platform_version: "0.6"`，說明在[下一節](#指定平台版本)。
+
+欄位的 `title` 可以依語言顯示，`en` 必填。以 Bandit 的報告為例：
+
+```yaml
+      columns:
+        - { title: { en: Severity, zh-TW: 嚴重度 }, path: issue_severity, type: severity }
+        - { title: { en: Issue, zh-TW: 問題 }, path: issue_text }
+        - { title: { en: Location, zh-TW: 位置 }, path: filename, line: line_number, type: source }
+        - { title: { en: More, zh-TW: 說明 }, path: more_info, type: link }
+```
+
+`verdict` 說明哪些值是好的、哪些是不好的，平台會標示出來，每個外掛的標示方式都相同。Bandit 沒有這類結果，這裡改用另一種
+工具的 JSON 當例子：
+
+```json
+{ "gate": "Passed", "files": [{ "name": "app.py", "coverage": 91.5 }] }
+```
+
+```yaml
+    view:
+      rows: files
+      verdict: { path: gate, pass: [Passed], fail: [Failed] } # 整份報告的結果，用文字判斷
+      columns:
+        - { title: { en: File, zh-TW: 檔案 }, path: name }
+        - { title: { en: Coverage, zh-TW: 覆蓋率 }, path: coverage, verdict: { pass: { min: 80 } } } # 用數字範圍判斷
+```
+
+兩份清單都沒有的文字會照原樣顯示。用範圍判斷時，範圍以外的數字都算不好。
+
+另外還有 `url`（開啟工具裡那份報告的按鈕）與 `fixed_in`（修正問題的版本），請看規格的
+[Good or bad](specification.md#good-or-bad) 與它上面的表格（英文）。
+
 ### 指定平台版本
 
 **平台 0.6.0 起才能使用。** 這兩行都可以不寫。平台 0.5 不認得，會拒絕有這兩行的外掛包，所以外掛也要給平台 0.5 使用時，請不要寫。
 
 ```yaml
-min_platform_version: "0.7" # 比這個版本舊的平台不能安裝，並會顯示需要的版本
+min_platform_version: "0.6" # 比這個版本舊的平台不能安裝，並會顯示需要的版本
 max_platform_version: "0.9" # 您測試過的最新版本，這裡包含所有 0.9.x；更新的平台仍可安裝，但會提醒
 ```
 

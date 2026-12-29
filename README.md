@@ -22,7 +22,7 @@ If you know the way already:
 | `ci/scan.yml` | The CI job that scans |
 | `docs/tutorial.md` | The tutorial, and a table of what kind of plugin to make for what |
 | `docs/specification.md` | All that a plugin can have, and what its programs get from the platform |
-| `docs/plugin.schema.json` | Tells an editor the fields of `plugin.yaml`, as of platform version 0.6.0-beta.1 |
+| `docs/plugin.schema.json` | Tells an editor the fields of `plugin.yaml`, as of platform version 0.6.0 |
 | `.jobs/package.gitlab-ci.yml` | Checks `plugin.yaml` and makes the zip file |
 | `.gitlab-ci.yml`, `iiidevops/` | Belong to the platform; leave them in place |
 
