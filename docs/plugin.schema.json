@@ -696,6 +696,71 @@
       "title": "ManualStart",
       "type": "object"
     },
+    "OverallVerdict": {
+      "additionalProperties": false,
+      "description": "Whether the whole report is good.",
+      "properties": {
+        "pass": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "items": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/VerdictRange"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Words, or a range of numbers",
+          "title": "Pass"
+        },
+        "fail": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Words; not with a range",
+          "title": "Fail"
+        },
+        "path": {
+          "description": "From the top of the file, not in an item",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "OverallVerdict",
+      "type": "object"
+    },
     "PageDefinition": {
       "additionalProperties": false,
       "description": "A page of the package's ``ui/`` that the ui shows in a sandboxed frame.",
@@ -790,10 +855,31 @@
       "additionalProperties": false,
       "properties": {
         "title": {
-          "maxLength": 200,
-          "minLength": 1,
-          "title": "Title",
-          "type": "string"
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "en",
+                  "zh-TW"
+                ]
+              },
+              "required": [
+                "en"
+              ],
+              "type": "object"
+            }
+          ],
+          "title": "Title"
         },
         "path": {
           "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
@@ -821,6 +907,18 @@
           "default": null,
           "description": "The line number of a source column",
           "title": "Line"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerdictRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Which of its values are good and which are not"
         }
       },
       "required": [
@@ -1129,6 +1227,49 @@
             }
           ],
           "default": null
+        },
+        "url": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "From the top of the file: the address, http or https, of the whole report in the tool",
+          "title": "Url"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OverallVerdict"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fixed_in": {
+          "anyOf": [
+            {
+              "description": "Where the value is in the JSON: keys and list positions joined by dots, e.g. identifiers.0.url",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In an item: the version or versions that fix it",
+          "title": "Fixed In"
         }
       },
       "required": [
@@ -1395,6 +1536,93 @@
         "type"
       ],
       "title": "SettingField",
+      "type": "object"
+    },
+    "VerdictRange": {
+      "additionalProperties": false,
+      "description": "The limits themselves pass.",
+      "properties": {
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        }
+      },
+      "title": "VerdictRange",
+      "type": "object"
+    },
+    "VerdictRule": {
+      "additionalProperties": false,
+      "description": "Which values are good: by words, any other of which is neither, or by a range, outside of which a number\nfails.",
+      "properties": {
+        "pass": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "items": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/VerdictRange"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Words, or a range of numbers",
+          "title": "Pass"
+        },
+        "fail": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Words; not with a range",
+          "title": "Fail"
+        }
+      },
+      "title": "VerdictRule",
       "type": "object"
     }
   },

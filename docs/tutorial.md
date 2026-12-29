@@ -125,6 +125,7 @@ Replace all of `ci/scan.yml` with:
 bandit_scan::scan:
   stage: scan
   image: python:3.14-slim
+  allow_failure: true
   script:
     - pip install --quiet --root-user-action=ignore bandit
     - bandit --recursive . --format json --output bandit-report.json --exit-zero
@@ -223,6 +224,8 @@ When you write a scan of your own:
 - **The job has to succeed even when it finds something.** The report of a failed job is not read. Many tools end with an
   error when they find something: turn that off with an option of the tool (`--exit-zero` for Bandit), or add `|| true` to
   the command.
+- **Give every scan job `allow_failure: true`**, so that a tool that goes wrong does not hold up the build, the deployment or a
+  release.
 - **The outermost part has to be `{ … }`**, not a list `[ … ]`. If your tool can only write a list, wrap it:
   `(printf '{"results":'; cat out.json; printf '}') > report.json`.
 - YAML misreads a command that has a colon followed by a space (`: `). Put single quotes around the whole command.
@@ -240,6 +243,7 @@ You do not have to upload every change. Copy the job to `.jobs/try.gitlab-ci.yml
 try:
   stage: scan
   image: python:3.14-slim
+  allow_failure: true
   script:
     - pip install --quiet --root-user-action=ignore bandit
     - bandit --recursive . --format json --output bandit-report.json --exit-zero
@@ -318,11 +322,47 @@ put this at the top of `rules` in `ci/scan.yml`, above what is there, with the v
 
 ```yaml
     - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
-      allow_failure: true # a scan must not hold up a release
 ```
 
 A tag is then scanned if the project has the scan on for any branch. Platform 0.5 refuses a package with this rule, so leave
 it out if people with platform 0.5 use your plugin too.
+
+### Say more in the report
+
+**Only for platform 0.6.0 and later.** Platform 0.5 refuses a package with any of this, so leave it out if people with
+platform 0.5 use your plugin too. Otherwise add `min_platform_version: "0.6"`, see
+[below](#name-the-versions-of-the-platform).
+
+The `title` of a column can be one per language, `en` is required. For the Bandit report:
+
+```yaml
+      columns:
+        - { title: { en: Severity, zh-TW: 嚴重度 }, path: issue_severity, type: severity }
+        - { title: { en: Issue, zh-TW: 問題 }, path: issue_text }
+        - { title: { en: Location, zh-TW: 位置 }, path: filename, line: line_number, type: source }
+        - { title: { en: More, zh-TW: 說明 }, path: more_info, type: link }
+```
+
+`verdict` says which values are good and which are bad. The platform then marks them, the same way for every plugin. Bandit
+has nothing like that, so take a tool that writes this:
+
+```json
+{ "gate": "Passed", "files": [{ "name": "app.py", "coverage": 91.5 }] }
+```
+
+```yaml
+    view:
+      rows: files
+      verdict: { path: gate, pass: [Passed], fail: [Failed] } # of the whole report, by words
+      columns:
+        - { title: { en: File, zh-TW: 檔案 }, path: name }
+        - { title: { en: Coverage, zh-TW: 覆蓋率 }, path: coverage, verdict: { pass: { min: 80 } } } # by a range of numbers
+```
+
+A word that is in neither list is shown as it is. With a range, every number outside it is bad.
+
+Also new are `url`, for a button to the report in the tool, and `fixed_in`, for the version that fixes an issue. See
+[Good or bad](specification.md#good-or-bad) and the table above it in the specification.
 
 ### Name the versions of the platform
 
@@ -330,7 +370,7 @@ it out if people with platform 0.5 use your plugin too.
 has them, so leave them out if people with platform 0.5 use your plugin too.
 
 ```yaml
-min_platform_version: "0.7" # an older platform refuses the package and tells the version it needs
+min_platform_version: "0.6" # an older platform refuses the package and tells the version it needs
 max_platform_version: "0.9" # the newest one you tested, here each 0.9.x; a newer one installs it, with a note
 ```
 

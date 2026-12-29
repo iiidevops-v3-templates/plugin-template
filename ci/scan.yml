@@ -6,6 +6,7 @@
 todo_scan::scan:
   stage: scan
   image: alpine
+  allow_failure: true # a scan that goes wrong must not hold up the build or the deployment
   script:
     # LC_ALL=C: also read files that are not UTF-8
     - export LC_ALL=C

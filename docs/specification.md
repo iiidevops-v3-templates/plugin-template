@@ -5,7 +5,7 @@ Everything a plugin package can have, and what its programs get from the platfor
 [notebook example](https://github.com/iiidevops-v3-templates/plugin-template/tree/notebook-example) is a plugin with a
 service, a database, a page, events and jobs.
 
-Platform version: `0.6.0-beta.1`. What an older platform does not know is marked with the version it came with.
+Platform version: `0.6.0`. What an older platform does not know is marked with the version it came with.
 
 **Addresses.** `/v3/…` is an address of the platform's api. A plugin's service and jobs find it below `DEVOPS_API`; a
 browser, an editor or another system at `https://<platform>/prod-api/v3/…`.
@@ -571,9 +571,16 @@ plugin calls, with a [token of its own](#calling-the-api) or of a job's run, not
 |---|---|
 | `rows` | Path of the list; each item is a row |
 | `severity` | Path, in an item, of its severity; the summary counts by it. Leave out when there is none, e.g. an SBOM |
-| `columns` | `title`, `path` in an item, and `type`: `text` (default), `severity`, `link` or `source` |
+| `columns` | `title`, `path` in an item, and `type`: `text` (default), `severity`, `link` or `source`. Since platform 0.6 the `title` can also be one per language, `{ en: Package, zh-TW: 套件 }`, `en` required. Since then also `verdict`, see [Good or bad](#good-or-bad) |
 | `figures` | Optional: up to 8 numbers about the whole report, see below |
 | `document` | Optional: how to draw the report as a document to print and hand over, see below |
+| `url` | Optional, since platform 0.6: path, from the top of the file, of the address of the whole report in the tool; http or https. The ui shows a button to it. Best is a page that stays, as the button cannot say of which run it is |
+| `verdict` | Optional, since platform 0.6: whether the whole report is good, see [Good or bad](#good-or-bad) |
+| `fixed_in` | Optional, since platform 0.6: path, in an item, of the version, or list of versions, that fixes it. The ui uses it to say what to upgrade to |
+
+**Platform 0.5.x refuses a package with one of the fields that came with 0.6, or the `title` of a column by language.**
+Such a package should say `min_platform_version: "0.6"`; one that must install on 0.5.x too has to leave them all out.
+Reports from before an update of the package do not get them.
 
 `source` is a file path in the repository and can have a `line` path.
 
@@ -589,6 +596,34 @@ figures:
 
 `type` is `number` (default) or `percentage`. A path without a number shows as "—" and not as 0: leave out the coverage
 of a project without tests. Keep a `key` in later versions, as the trend goes by it. It cannot be `items` or a severity.
+
+#### Good or bad
+
+Since platform 0.6. `verdict` says which values are good, by words or by a range of numbers. The platform decides on the
+colors, icons and texts, the same for every plugin.
+
+```yaml
+verdict:                     # of the whole report
+  path: quality_gate         # from the top of the file
+  pass: [Passed]
+  fail: [Failed]
+columns:                     # of a column's values: the same without path
+  - { title: Coverage, path: coverage, verdict: { pass: { min: 85 } } }
+```
+
+| Rule | Good | Bad | Shown as it is, in gray |
+|---|---|---|---|
+| Words: `pass`, `fail` or both | Exactly a word of `pass` | Exactly a word of `fail` | Any other |
+| Range: `pass` with `min`, `max` or both | A number from `min` to `max`, the limits too | Any other number | |
+
+- No value shows as "—" and is not bad; neither is a value that is no number where the rule is a range.
+- Numbers are compared as the file has them, not rounded.
+- Words are texts of up to 200 characters, up to 50 in a list. `true` in the file is the word `"true"`, in quotes in
+  `plugin.yaml`.
+- Refused: a range together with `fail`, a word in both lists, `min` above `max`, a `min` or `max` that is no number
+  (`true`, `"85"`), and two columns with the same `path` and different rules.
+
+#### The document
 
 ```yaml
 document:
@@ -733,10 +768,28 @@ Every project that includes `plugin-ci` loads the CI files of every enabled plug
   ```yaml
   rules:
     - if: $CI_COMMIT_TAG && $III_EXAMPLE =~ /\^/
-      allow_failure: true # a scan must not hold up a release
     - if: $CI_COMMIT_BRANCH == null
       when: never
     - if: $CI_COMMIT_BRANCH =~ $III_EXAMPLE
+  ```
+
+- Give every job of a scan `allow_failure: true`, so that a tool that goes wrong does not hold up the build, the deployment
+  or a release. GitLab then runs the jobs after a failed one too, whatever the kind of failure. A job that needs what
+  another prepared has to check it first and fail otherwise:
+
+  ```yaml
+  example::prepare:
+    allow_failure: true
+    after_script:
+      - if [ "$CI_JOB_STATUS" = success ]; then echo EXAMPLE_PREPARED=true > prepare.env; fi
+    artifacts:
+      reports:
+        dotenv: prepare.env
+  example::scan:
+    allow_failure: true
+    needs: [ example::prepare ]
+    script:
+      - if [ "$EXAMPLE_PREPARED" != true ]; then echo "example::prepare failed"; exit 1; fi
   ```
 
 - `extends` and `!reference` in `rules` only point to jobs in the same file.
