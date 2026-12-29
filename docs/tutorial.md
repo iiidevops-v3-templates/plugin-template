@@ -125,6 +125,7 @@ Replace all of `ci/scan.yml` with:
 bandit_scan::scan:
   stage: scan
   image: python:3.14-slim
+  allow_failure: true
   script:
     - pip install --quiet --root-user-action=ignore bandit
     - bandit --recursive . --format json --output bandit-report.json --exit-zero
@@ -223,6 +224,8 @@ When you write a scan of your own:
 - **The job has to succeed even when it finds something.** The report of a failed job is not read. Many tools end with an
   error when they find something: turn that off with an option of the tool (`--exit-zero` for Bandit), or add `|| true` to
   the command.
+- **Give every scan job `allow_failure: true`**, so that a tool that goes wrong does not hold up the build, the deployment or a
+  release.
 - **The outermost part has to be `{ … }`**, not a list `[ … ]`. If your tool can only write a list, wrap it:
   `(printf '{"results":'; cat out.json; printf '}') > report.json`.
 - YAML misreads a command that has a colon followed by a space (`: `). Put single quotes around the whole command.
@@ -240,6 +243,7 @@ You do not have to upload every change. Copy the job to `.jobs/try.gitlab-ci.yml
 try:
   stage: scan
   image: python:3.14-slim
+  allow_failure: true
   script:
     - pip install --quiet --root-user-action=ignore bandit
     - bandit --recursive . --format json --output bandit-report.json --exit-zero
@@ -318,7 +322,6 @@ put this at the top of `rules` in `ci/scan.yml`, above what is there, with the v
 
 ```yaml
     - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
-      allow_failure: true # a scan must not hold up a release
 ```
 
 A tag is then scanned if the project has the scan on for any branch. Platform 0.5 refuses a package with this rule, so leave

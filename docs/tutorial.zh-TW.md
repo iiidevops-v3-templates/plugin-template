@@ -116,6 +116,7 @@ VS Code 並安裝 Red Hat 的 YAML 擴充功能，編輯 `plugin.yaml` 時會提
 bandit_scan::scan:
   stage: scan
   image: python:3.14-slim
+  allow_failure: true
   script:
     - pip install --quiet --root-user-action=ignore bandit
     - bandit --recursive . --format json --output bandit-report.json --exit-zero
@@ -211,6 +212,7 @@ Bandit 產生的 JSON 像這樣（只列出用到的部分）：
 
 - **找到問題時，job 也要成功結束**，失敗的 job 不會讀取報告。很多工具找到問題會回傳錯誤，請用工具的參數關掉（Bandit 是
   `--exit-zero`），或在指令後面加 `|| true`。
+- **每個掃描 job 都要加 `allow_failure: true`**，掃描工具出錯時才不會擋住建置、部署或釋出版本。
 - **最外層要是 `{ … }`**，不能直接是清單 `[ … ]`。工具只能輸出清單時，用
   `(printf '{"results":'; cat out.json; printf '}') > report.json` 包一層。
 - 指令裡有冒號加空白（`: `）時，YAML 會讀錯，請把整行指令用單引號包起來。
@@ -226,6 +228,7 @@ Bandit 產生的 JSON 像這樣（只列出用到的部分）：
 try:
   stage: scan
   image: python:3.14-slim
+  allow_failure: true
   script:
     - pip install --quiet --root-user-action=ignore bandit
     - bandit --recursive . --format json --output bandit-report.json --exit-zero
@@ -293,7 +296,6 @@ try:
 
 ```yaml
     - if: $CI_COMMIT_TAG && $III_BANDIT_SCAN =~ /\^/
-      allow_failure: true # 掃描失敗不擋釋出版本
 ```
 
 專案只要有任何分支開啟掃描，推送 tag 時就會掃描。平台 0.5 會拒絕有這條規則的外掛包，所以外掛也要給平台 0.5 使用時，請不要加。
